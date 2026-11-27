@@ -1,6 +1,6 @@
 <div align="center">
 
-# JeremiOS
+# JeremiOS Windows Demo
 
 **A lightweight Python/Tkinter desktop environment & launcher demo for Windows.**
 
