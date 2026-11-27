@@ -208,19 +208,12 @@ class JeremiOSInstaller:
         current_step += 1
         self.update_status("Installing additional components...", (current_step / total_steps) * 100)
 
-        my_python_os_dir = os.path.join(self.install_dir, "MyPythonOS")
-
-        # Create MyPythonOS directory structure
-        os.makedirs(os.path.join(my_python_os_dir, "Home"), exist_ok=True)
-        os.makedirs(os.path.join(my_python_os_dir, "System"), exist_ok=True)
-
         # Copy wallpapers if selected
         if self.install_wallpapers.get():
-            wallpapers_src = os.path.join(self.installer_data_dir, "images")
-            wallpapers_dst = os.path.join(my_python_os_dir, "System", "images")
-
-            print(f"Looking for wallpapers at: {wallpapers_src}")
-            print(f"Wallpapers exist: {os.path.exists(wallpapers_src)}")
+            wallpapers_src = os.path.join(self.installer_data_dir, "assets", "wallpapers")
+            if not os.path.exists(wallpapers_src):
+                wallpapers_src = os.path.join(self.installer_data_dir, "images")
+            wallpapers_dst = os.path.join(self.install_dir, "assets", "wallpapers")
 
             if os.path.exists(wallpapers_src):
                 try:
@@ -230,28 +223,6 @@ class JeremiOSInstaller:
                     print(f"Error copying wallpapers: {e}")
             else:
                 print("Wallpapers source directory not found!")
-
-        # Copy MyPythonOS content if exists
-        my_python_os_src = os.path.join(self.installer_data_dir, "MyPythonOS")
-        print(f"Looking for MyPythonOS at: {my_python_os_src}")
-        print(f"MyPythonOS exists: {os.path.exists(my_python_os_src)}")
-
-        if os.path.exists(my_python_os_src):
-            try:
-                # Copy the entire MyPythonOS directory structure
-                for root, dirs, files in os.walk(my_python_os_src):
-                    for file in files:
-                        src_file = os.path.join(root, file)
-                        # Calculate relative path to maintain directory structure
-                        rel_path = os.path.relpath(src_file, my_python_os_src)
-                        dst_file = os.path.join(my_python_os_dir, rel_path)
-
-                        # Create destination directory if it doesn't exist
-                        os.makedirs(os.path.dirname(dst_file), exist_ok=True)
-                        shutil.copy2(src_file, dst_file)
-                        print(f"Copied: {src_file} -> {dst_file}")
-            except Exception as e:
-                print(f"Error copying MyPythonOS: {e}")
 
         # Step 4: Create shortcuts
         current_step += 1

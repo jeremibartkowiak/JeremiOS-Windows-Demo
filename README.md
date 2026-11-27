@@ -27,23 +27,6 @@
 - **Built-in Utilities** — File Explorer, Terminal launcher, Text Editor, and Settings panel.
 - **Windows Installer** — GUI installer (`JeremiOS-installer/installer.py`) with Desktop and Start Menu shortcut creation via `launcher.vbs`.
 
-## Project Structure
-
-```text
-JeremiOS/
-├── JeremiOS/
-│   ├── JeremiOS.py             # Main desktop application
-│   ├── launcher.vbs            # Console-free Windows launcher
-│   ├── icon.ico                # Application icon
-│   └── MyPythonOS/
-│       ├── Home/               # Default user workspace
-│       └── System/             # Settings, desktop icons, and wallpapers
-├── JeremiOS-installer/
-│   └── installer.py            # Windows GUI installer
-├── requirements.txt
-└── README.md
-```
-
 ## Getting Started
 
 ### Prerequisites

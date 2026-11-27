@@ -4,6 +4,7 @@ import os
 import shutil
 import sys
 import io
+import json
 import subprocess
 from PIL import Image, ImageTk
 import random
@@ -15,15 +16,15 @@ import psutil
 class DesktopApp:
     def __init__(self, root):
         self.root = root
-        self.root.title("My Python OS Desktop")
+        self.root.title("JeremiOS")
 
-        # Define working directory before loading settings
-        self.working_directory = os.path.join(os.getcwd(), 'MyPythonOS')
+        # Store user settings and icons in AppData
+        self.config_dir = os.path.join(os.getenv('APPDATA') or os.path.expanduser('~'), 'JeremiOS')
+        os.makedirs(self.config_dir, exist_ok=True)
+
+        # Default working directory for File Explorer / dialogs
+        self.working_directory = os.path.expanduser('~')
         self.current_directory = self.working_directory
-
-        # Ensure essential directories exist before loading settings
-        os.makedirs(os.path.join(self.working_directory, 'System'), exist_ok=True)
-        os.makedirs(os.path.join(self.working_directory, 'Home'), exist_ok=True)
 
         # Reminder messages
         self.reminder_messages = [
@@ -158,17 +159,18 @@ class DesktopApp:
         reminder_window.after(60000, reminder_window.destroy)
 
     def load_settings(self):
-        """Load settings from a file or set defaults."""
-        settings_file = os.path.join(self.working_directory, 'System', 'settings.txt')
+        """Load settings from AppData JSON or set defaults."""
+        settings_file = os.path.join(self.config_dir, 'settings.json')
+        default_bg = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets', 'wallpapers', 'background.png')
 
         # Set default values
-        self.screen_width = 800
-        self.screen_height = 600
+        self.screen_width = 1280
+        self.screen_height = 720
         self.is_fullscreen = False
-        self.background_color = "lightblue"
-        self.background_image_path = None
+        self.background_color = "#1e293b"
+        self.background_image_path = default_bg if os.path.exists(default_bg) else None
 
-        self.custom_font_name = "Ubuntu"  # Default font
+        self.custom_font_name = "Segoe UI"  # Default font
         self.pin = None  # PIN for lockscreen
         self.show_reminders = True
 
@@ -179,59 +181,47 @@ class DesktopApp:
         self.bouncing_image_size = 100
 
         if os.path.exists(settings_file):
-            with open(settings_file, 'r') as f:
-                for line in f:
-                    if '=' in line:
-                        key, value = line.strip().split('=', 1)
-                        print(f"Loaded setting: {key} = {value}")
-
-                        if key == 'screen_width':
-                            self.screen_width = int(value)
-                        elif key == 'screen_height':
-                            self.screen_height = int(value)
-                        elif key == 'is_fullscreen':
-                            self.is_fullscreen = value == 'True'
-                        elif key == 'background_color':
-                            self.background_color = value
-                        elif key == 'background_image_path':
-                            # Handle 'None' string
-                            self.background_image_path = value if value != 'None' else None
-                        elif key == 'custom_font_name':
-                            self.custom_font_name = value
-
-                        elif key == 'pin':
-                            self.pin = value if value != 'None' else None
-                        elif key == 'show_reminders':
-                            self.show_reminders = value == 'True'
-                        elif key == 'bouncing_image_enabled':
-                            self.bouncing_image_enabled = value == 'True'
-                        elif key == 'bouncing_image_path':
-                            self.bouncing_image_path = value if value != 'None' else None
-                        elif key == 'bouncing_image_speed':
-                            self.bouncing_image_speed = int(value)
-                        elif key == 'bouncing_image_size':
-                            self.bouncing_image_size = int(value)
+            try:
+                with open(settings_file, 'r', encoding='utf-8') as f:
+                    data = json.load(f)
+                self.screen_width = int(data.get('screen_width', self.screen_width))
+                self.screen_height = int(data.get('screen_height', self.screen_height))
+                self.is_fullscreen = bool(data.get('is_fullscreen', self.is_fullscreen))
+                self.background_color = data.get('background_color', self.background_color)
+                self.background_image_path = data.get('background_image_path', self.background_image_path)
+                self.custom_font_name = data.get('custom_font_name', self.custom_font_name)
+                self.pin = data.get('pin', self.pin)
+                self.show_reminders = bool(data.get('show_reminders', self.show_reminders))
+                self.bouncing_image_enabled = bool(data.get('bouncing_image_enabled', self.bouncing_image_enabled))
+                self.bouncing_image_path = data.get('bouncing_image_path', self.bouncing_image_path)
+                self.bouncing_image_speed = int(data.get('bouncing_image_speed', self.bouncing_image_speed))
+                self.bouncing_image_size = int(data.get('bouncing_image_size', self.bouncing_image_size))
+            except Exception as e:
+                print(f"Error loading settings: {e}")
 
     def save_settings(self):
-        """Save settings to a file."""
-        settings_file = os.path.join(self.working_directory, 'System', 'settings.txt')
-        with open(settings_file, 'w') as f:
-            f.write(f"screen_width={self.root.winfo_width()}\n")
-            f.write(f"screen_height={self.root.winfo_height()}\n")
-            f.write(f"is_fullscreen={self.fullscreen_var.get()}\n")
-            f.write(f"background_color={self.background_color}\n")
-            f.write(f"background_image_path={self.background_image_path}\n")
-            f.write(f"custom_font_name={self.custom_font_name}\n")
-            f.write(f"pin={self.pin}\n")
-            if hasattr(self, 'reminder_var'):
-                f.write(f"show_reminders={self.reminder_var.get()}\n")
-            else:
-                f.write(f"show_reminders={self.show_reminders}\n")
-
-            f.write(f"bouncing_image_enabled={self.bouncing_image_enabled_var.get() if hasattr(self, 'bouncing_image_enabled_var') else self.bouncing_image_enabled}\n")
-            f.write(f"bouncing_image_path={self.bouncing_image_path}\n")
-            f.write(f"bouncing_image_speed={self.bouncing_image_speed}\n")
-            f.write(f"bouncing_image_size={self.bouncing_image_size}\n")
+        """Save settings to AppData JSON."""
+        settings_file = os.path.join(self.config_dir, 'settings.json')
+        data = {
+            'screen_width': self.root.winfo_width(),
+            'screen_height': self.root.winfo_height(),
+            'is_fullscreen': self.fullscreen_var.get(),
+            'background_color': self.background_color,
+            'background_image_path': self.background_image_path,
+            'custom_font_name': self.custom_font_name,
+            'pin': self.pin,
+            'show_reminders': self.reminder_var.get() if hasattr(self, 'reminder_var') else self.show_reminders,
+            'bouncing_image_enabled': (
+                self.bouncing_image_enabled_var.get()
+                if hasattr(self, 'bouncing_image_enabled_var')
+                else self.bouncing_image_enabled
+            ),
+            'bouncing_image_path': self.bouncing_image_path,
+            'bouncing_image_speed': self.bouncing_image_speed,
+            'bouncing_image_size': self.bouncing_image_size,
+        }
+        with open(settings_file, 'w', encoding='utf-8') as f:
+            json.dump(data, f, indent=4)
 
     def init_background(self):
         """Initialize the desktop background."""
@@ -381,46 +371,42 @@ class DesktopApp:
             icon_frame.place_configure(x=x, y=y)
 
     def save_icons(self):
-        """Save the icons' data to a file."""
-        # Unpack up to 5 elements, handling cases where image_path might be missing in old runtime data (though init fixes it)
+        """Save the icons' data to AppData JSON."""
         icon_data = []
         for icon in self.icons:
             if len(icon) == 5:
-                # frame, path, name, color, image_path
                 frame, path, name, color, image_path = icon
             else:
-                # fallback for legacy structure references
                 frame, path, name, color = icon
                 image_path = None
-            
-            icon_data.append((path, name, color, image_path))
 
-        icons_file = os.path.join(self.working_directory, 'System', 'icons.txt')
+            icon_data.append({
+                'path': path,
+                'name': name,
+                'color': color,
+                'image_path': image_path,
+            })
+
+        icons_file = os.path.join(self.config_dir, 'icons.json')
         with open(icons_file, 'w', encoding='utf-8') as f:
-            for item in icon_data:
-                # Convert None to string 'None' for saving
-                safe_item = [str(element).replace(',', '%2C') if element is not None else 'None' for element in item]
-                f.write(','.join(safe_item) + '\n')
+            json.dump(icon_data, f, indent=4)
 
     def load_icons(self):
-        """Load the icons' data from a file."""
-        icons_file = os.path.join(self.working_directory, 'System', 'icons.txt')
+        """Load the icons' data from AppData JSON."""
+        icons_file = os.path.join(self.config_dir, 'icons.json')
         if os.path.exists(icons_file):
-            with open(icons_file, 'r', encoding='utf-8') as f:
-                for line in f:
-                    fields = [field.replace('%2C', ',') for field in line.strip().split(',')]
-                    
-                    path = name = color = image_path = None
-                    
-                    if len(fields) == 3:
-                        path, name, color = fields
-                        image_path = None
-                    elif len(fields) == 4:
-                        path, name, color, image_path_str = fields
-                        image_path = image_path_str if image_path_str != 'None' else None
-                    
+            try:
+                with open(icons_file, 'r', encoding='utf-8') as f:
+                    icon_data = json.load(f)
+                for item in icon_data:
+                    path = item.get('path')
+                    name = item.get('name')
+                    color = item.get('color', 'gray')
+                    image_path = item.get('image_path')
                     if path and name:
                         self.add_icon(path, name, color, image_path)
+            except Exception as e:
+                print(f"Error loading icons: {e}")
         self.reposition_icons()
 
     def show_context_menu(self, event):
@@ -1098,7 +1084,7 @@ class DesktopApp:
     def go_back(self):
         """Navigate back to the parent directory."""
         parent_directory = os.path.dirname(self.current_directory)
-        if os.path.commonpath([self.working_directory]) in os.path.commonpath([parent_directory]):
+        if parent_directory and parent_directory != self.current_directory:
             self.current_directory = parent_directory
             self.populate_file_list()
 
@@ -1130,21 +1116,14 @@ class DesktopApp:
         """Delete the selected file or folder."""
         selected = self.file_listbox.get(tk.ACTIVE)
         path = os.path.join(self.current_directory, selected)
-        protected_paths = [
-            os.path.join(self.working_directory, 'System'),
-            os.path.join(self.working_directory, 'Home')
-        ]
-        if os.path.commonpath([path]) not in protected_paths:
-            try:
-                if os.path.isdir(path):
-                    shutil.rmtree(path)
-                else:
-                    os.remove(path)
-                self.populate_file_list()
-            except Exception as e:
-                messagebox.showerror("Delete Error", f"Failed to delete: {e}")
-        else:
-            messagebox.showwarning("Protected Folder", "You cannot delete this folder.")
+        try:
+            if os.path.isdir(path):
+                shutil.rmtree(path)
+            else:
+                os.remove(path)
+            self.populate_file_list()
+        except Exception as e:
+            messagebox.showerror("Delete Error", f"Failed to delete: {e}")
 
     def open_terminal(self):
         """Open the Terminal window."""
