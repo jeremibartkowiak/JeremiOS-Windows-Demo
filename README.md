@@ -6,7 +6,7 @@
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?logo=windows&logoColor=white)](#)
-[![Status](https://img.shields.io/badge/Edition-Windows%20Demo%20(v1.x)-orange)](#roadmap)
+[![Version](https://img.shields.io/badge/Version-v1.2%20(Windows%20Demo)-orange)](#roadmap)
 
 </div>
 
@@ -14,9 +14,9 @@
 
 ## Overview
 
-**JeremiOS** is a simulated desktop environment built in Python with Tkinter. It provides a customizable desktop shell with app/file shortcuts, a taskbar, a PIN lock screen, and built-in utilities — packaged with a Windows GUI installer.
+**JeremiOS v1.2** is a simulated desktop environment built in Python with Tkinter. It provides a customizable desktop shell with app/file shortcuts, a taskbar, a PIN lock screen, and built-in utilities — packaged with a Windows GUI installer.
 
-> **Roadmap:** This repository currently hosts the **Windows Demo (`v1.x`)**. The upcoming **JeremiOS 2.0** will transition into a real Linux-based desktop environment and custom OS launcher.
+> **Roadmap:** This repository currently hosts **JeremiOS v1.2 (Windows Demo)**. The upcoming **JeremiOS 2.0** will transition into a real Linux-based desktop environment and custom OS launcher.
 
 ## Features
 
@@ -29,10 +29,13 @@
 
 ## Getting Started
 
-### Prerequisites
+### Prebuilt Release (No Python Required)
 
-- **Python 3.10+** (with Tkinter included)
-- Windows 10 / 11 (for `launcher.vbs` and the Windows installer)
+Download `JeremiOS-Installer-v1.2.exe` or the portable `JeremiOS-v1.2-win64.zip` from the [GitHub Releases](https://github.com/jeremibartkowiak/JeremiOS/releases) page.
+
+### Run from Source
+
+**Prerequisites:** Python 3.10+ (with Tkinter included) on Windows 10 / 11.
 
 ### Installation & Running
 
@@ -61,5 +64,5 @@
 
 ## Roadmap
 
-- [x] **v1.x (Windows Demo)** — Clean Python/Tkinter desktop shell and Windows installer.
+- [x] **v1.2 (Windows Demo)** — Clean Python/Tkinter desktop shell, AppData JSON config, and standalone Windows `.exe` / `.zip` release.
 - [ ] **v2.0 (Linux Edition)** — Real Linux desktop environment / session launcher replacing the simulated Windows shell.

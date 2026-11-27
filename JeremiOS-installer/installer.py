@@ -22,9 +22,9 @@ class JeremiOSInstaller:
         self.install_wallpapers = tk.BooleanVar(value=True)
         self.install_apps = tk.BooleanVar(value=True)
 
-        # Get the directory where the installer is located
+        # Get the directory where the installer is located (or PyInstaller bundle root)
         if getattr(sys, 'frozen', False):
-            self.installer_dir = os.path.dirname(sys.executable)
+            self.installer_dir = getattr(sys, '_MEIPASS', os.path.dirname(sys.executable))
         else:
             self.installer_dir = os.path.dirname(os.path.abspath(__file__))
 
@@ -122,12 +122,16 @@ class JeremiOSInstaller:
             return False
 
     def create_shortcut(self, target, shortcut_path, description):
-        """Create Windows shortcut for VBS launcher"""
+        """Create Windows shortcut for executable or VBS launcher"""
         try:
             shell = Dispatch('WScript.Shell')
             shortcut = shell.CreateShortCut(shortcut_path)
-            shortcut.Targetpath = "wscript.exe"  # Use wscript.exe to run VBS files
-            shortcut.Arguments = f'"{target}"'  # Pass the VBS file as argument
+            if target.lower().endswith('.vbs'):
+                shortcut.Targetpath = "wscript.exe"
+                shortcut.Arguments = f'"{target}"'
+            else:
+                shortcut.Targetpath = target
+                shortcut.Arguments = ""
             shortcut.WorkingDirectory = os.path.dirname(target)
             shortcut.Description = description
 
@@ -175,27 +179,30 @@ class JeremiOSInstaller:
         current_step += 1
         self.update_status("Copying application files...", (current_step / total_steps) * 100)
 
-        # Check for required files
+        # Check for required files (standalone EXE or source launcher + script)
+        source_exe = os.path.join(self.installer_data_dir, "JeremiOS.exe")
         source_vbs = os.path.join(self.installer_data_dir, "launcher.vbs")
         source_py = os.path.join(self.installer_data_dir, "JeremiOS.py")
         source_ico = os.path.join(self.installer_data_dir, "icon.ico")
 
-        # Check if launcher.vbs exists
-        if not os.path.exists(source_vbs):
+        has_exe = os.path.exists(source_exe)
+        if not has_exe and not os.path.exists(source_vbs):
             messagebox.showerror("Error",
-                                 "launcher.vbs not found in installerdata folder. Installation cannot continue.")
+                                 "Neither JeremiOS.exe nor launcher.vbs was found in installerdata. Installation cannot continue.")
             return
 
-        # Copy launcher.vbs
-        target_vbs = os.path.join(self.install_dir, "launcher.vbs")
-        shutil.copy2(source_vbs, target_vbs)
-
-        # Copy JeremiOS.py if it exists
-        if os.path.exists(source_py):
-            target_py = os.path.join(self.install_dir, "JeremiOS.py")
-            shutil.copy2(source_py, target_py)
+        if has_exe:
+            target_launcher = os.path.join(self.install_dir, "JeremiOS.exe")
+            shutil.copy2(source_exe, target_launcher)
         else:
-            print("JeremiOS.py not found in installerdata folder.")
+            target_launcher = os.path.join(self.install_dir, "launcher.vbs")
+            shutil.copy2(source_vbs, target_launcher)
+
+            if os.path.exists(source_py):
+                target_py = os.path.join(self.install_dir, "JeremiOS.py")
+                shutil.copy2(source_py, target_py)
+            else:
+                print("JeremiOS.py not found in installerdata folder.")
 
         # Copy icon.ico if it exists
         if os.path.exists(source_ico):
@@ -227,9 +234,6 @@ class JeremiOSInstaller:
         # Step 4: Create shortcuts
         current_step += 1
         self.update_status("Creating shortcuts...", (current_step / total_steps) * 100)
-
-        # Target is now the launcher.vbs file
-        target_launcher = os.path.join(self.install_dir, "launcher.vbs")
 
         if self.create_start_menu_shortcut:
             try:
