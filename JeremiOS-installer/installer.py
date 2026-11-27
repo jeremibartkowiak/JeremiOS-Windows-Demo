@@ -77,8 +77,6 @@ class JeremiOSInstaller:
 
         ttk.Checkbutton(step3_frame, text="Install Extra Wallpapers",
                         variable=self.install_wallpapers).grid(row=0, column=0, sticky=tk.W)
-        ttk.Checkbutton(step3_frame, text="Install Additional Apps",
-                        variable=self.install_apps).grid(row=1, column=0, sticky=tk.W)
 
         # Progress bar
         self.progress = ttk.Progressbar(main_frame, orient=tk.HORIZONTAL, length=560, mode='determinate')
@@ -179,7 +177,7 @@ class JeremiOSInstaller:
 
         # Check for required files
         source_vbs = os.path.join(self.installer_data_dir, "launcher.vbs")
-        source_py = os.path.join(self.installer_data_dir, "W10JeremiOS.py")
+        source_py = os.path.join(self.installer_data_dir, "JeremiOS.py")
         source_ico = os.path.join(self.installer_data_dir, "icon.ico")
 
         # Check if launcher.vbs exists
@@ -192,12 +190,12 @@ class JeremiOSInstaller:
         target_vbs = os.path.join(self.install_dir, "launcher.vbs")
         shutil.copy2(source_vbs, target_vbs)
 
-        # Copy W10JeremiOS.py if it exists
+        # Copy JeremiOS.py if it exists
         if os.path.exists(source_py):
-            target_py = os.path.join(self.install_dir, "W10JeremiOS.py")
+            target_py = os.path.join(self.install_dir, "JeremiOS.py")
             shutil.copy2(source_py, target_py)
         else:
-            print("W10JeremiOS.py not found in installerdata folder.")
+            print("JeremiOS.py not found in installerdata folder.")
 
         # Copy icon.ico if it exists
         if os.path.exists(source_ico):
@@ -232,23 +230,6 @@ class JeremiOSInstaller:
                     print(f"Error copying wallpapers: {e}")
             else:
                 print("Wallpapers source directory not found!")
-
-        # Copy apps if selected
-        if self.install_apps.get():
-            apps_src = os.path.join(self.installer_data_dir, "apps")
-            apps_dst = os.path.join(my_python_os_dir, "Home", "apps")
-
-            print(f"Looking for apps at: {apps_src}")
-            print(f"Apps exist: {os.path.exists(apps_src)}")
-
-            if os.path.exists(apps_src):
-                try:
-                    self.copy_directory(apps_src, apps_dst)
-                    print(f"Apps copied to: {apps_dst}")
-                except Exception as e:
-                    print(f"Error copying apps: {e}")
-            else:
-                print("Apps source directory not found!")
 
         # Copy MyPythonOS content if exists
         my_python_os_src = os.path.join(self.installer_data_dir, "MyPythonOS")

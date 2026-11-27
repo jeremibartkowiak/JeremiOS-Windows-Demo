@@ -1,4 +1,4 @@
-' W10JeremiOS Launcher - VBScript Version (No Console)
+' JeremiOS Launcher - VBScript Version (No Console)
 
 On Error Resume Next
 
@@ -26,7 +26,7 @@ End Function
 ' Check if main file exists
 Function IsMainFileExists()
     Set fso = CreateObject("Scripting.FileSystemObject")
-    IsMainFileExists = fso.FileExists("W10JeremiOS.py")
+    IsMainFileExists = fso.FileExists("JeremiOS.py")
 End Function
 
 ' Main execution
@@ -41,14 +41,14 @@ Sub Main()
 
     ' Check main file
     If Not IsMainFileExists() Then
-        MsgBox "ERROR: W10JeremiOS.py not found!" & vbCrLf & _
-               "Make sure this launcher is in the same directory as W10JeremiOS.py", vbCritical, "JeremiOS Launcher"
+        MsgBox "ERROR: JeremiOS.py not found!" & vbCrLf & _
+               "Make sure this launcher is in the same directory as JeremiOS.py", vbCritical, "JeremiOS Launcher"
         Exit Sub
     End If
 
     ' Launch the application
     Set wshShell = CreateObject("WScript.Shell")
-    result = wshShell.Run(pythonCmd & " W10JeremiOS.py", 1, True)
+    result = wshShell.Run(pythonCmd & " JeremiOS.py", 1, True)
 
     If result <> 0 Then
         MsgBox "JeremiOS exited with error code: " & result, vbExclamation, "JeremiOS Launcher"

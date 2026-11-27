@@ -1,6 +1,0 @@
-MyPythonOS/Home/apps/2048.py,2048,#4f46e5,None
-MyPythonOS/Home/apps/Calculator.py,Calculator,#0ea5e9,None
-MyPythonOS/Home/apps/Clock.py,Clock,#10b981,None
-MyPythonOS/Home/apps/Browser.py,Browser,#f59e0b,None
-MyPythonOS/Home/apps/AIassistant.py,AI Assistant,#8b5cf6,None
-MyPythonOS/Home/apps/bluezip.py,BlueZIP,#3b82f6,None
